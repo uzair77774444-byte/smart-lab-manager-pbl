@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Lab Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#eef1fb;--card:#fff;--ink:#141a3a;--mute:#5d678f;--line:#dbe0f3;--blue:#3650d6;--pur:#7c3aed;--navy:#0f1537;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+:root[data-theme=dark]{--bg:#0a0f29;--card:#151c45;--ink:#eceeff;--mute:#a3acd6;--line:#2b356b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans',sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0 0 8px;line-height:1.2}
+button,input,select{font:inherit;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%}
+button{cursor:pointer;transition:.2s}button:hover{transform:translateY(-2px)}
+button.p{background:linear-gradient(120deg,var(--blue),var(--pur));color:#fff;border:0;font-weight:600}
+:focus-visible{outline:3px solid #f59e0b}
+.login{min-height:100vh;display:grid;place-content:center;justify-items:center;padding:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%237fb0ff' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M40 20l26 15v30L40 80 14 65V35zM66 65l34 20M100 85v35'/%3E%3Ccircle cx='100' cy='127' r='7'/%3E%3Cg transform='translate(135 45)'%3E%3Cellipse rx='28' ry='10'/%3E%3Cellipse rx='28' ry='10' transform='rotate(60)'/%3E%3Cellipse rx='28' ry='10' transform='rotate(120)'/%3E%3C/g%3E%3Cpath d='M35 115h18M39 115v18l-13 25q-2 6 5 6h26q7 0 5-6l-13-25v-18'/%3E%3C/svg%3E"),radial-gradient(circle at 12% 18%,rgba(56,130,255,.45),transparent 35%),radial-gradient(circle at 88% 82%,rgba(0,200,220,.3),transparent 35%),linear-gradient(135deg,#050a24,#0c1a4f 55%,#1b2f7a);color:#fff}
+.glass{width:min(380px,92vw);padding:24px;border-radius:22px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);display:grid;gap:12px}
+.glass input:not([type=checkbox]){background:#fff;color:#141a3a;width:100%}.login svg{width:220px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+aside button{background:none;border:0;color:#cbd2ff;text-align:left}aside button.on{background:linear-gradient(120deg,var(--blue),var(--pur));color:#fff}
+main{padding:20px;animation:in .35s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.top{justify-content:space-between;margin:0 0 14px}
+.av{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pur);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:12px 0}
+.tag,.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:8px 0;box-shadow:0 8px 24px rgba(30,40,110,.1);transition:.2s}
+.grid>*{margin:0}.grid>.tag:hover{transform:translateY(-4px)}
+.stat{color:#fff;border:0;background:linear-gradient(135deg,var(--c),#0f1537)}.stat b{display:block;font-size:2.2rem}
+.pic{height:96px;border-radius:12px;display:grid;place-items:center;font-size:3.2rem;background:linear-gradient(135deg,#3650d6,#7c3aed);margin-bottom:10px}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;color:#fff;font-size:.82rem;font-weight:600}.g{background:#15803d}.o{background:#c2620a}.r{background:#c62828}
+.m{color:var(--mute)}.warn{color:#e5484d}
+.bars{display:flex;gap:8px;align-items:flex-end;height:140px}.bars div{flex:1;text-align:center;font-size:.75rem}.bars i{display:block;background:linear-gradient(var(--pur),var(--blue));border-radius:6px 6px 0 0}
+.bar{height:10px;background:var(--blue);border-radius:5px;min-width:2px}
+.pie{width:140px;height:140px;border-radius:50%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{padding:8px 0}.cal .has{border:2px solid var(--pur);font-weight:700}
+#msg{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--navy);color:#fff;padding:10px;border-radius:10px;margin-bottom:8px}#msg:empty{display:none}
+@media(max-width:760px){.shell{display:block}aside{flex-direction:row;overflow-x:auto;padding:8px}aside button{white-space:nowrap}aside h2{display:none}main{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+const BASE='';
+const KEY='smartlab1',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=n=>{const d=new Date(Date.now()+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const seed=()=>({
+users:[{u:'admin',p:'admin123',role:'admin'},{u:'ali',p:'1234',role:'student'},{u:'sara',p:'1234',role:'student'}],
+eq:[{id:'E1',n:'Oscilloscope A',c:'Oscilloscope',i:'Connect the ground clip first. Start at the highest volts/div.',r:false,s:'Available'},
+{id:'E2',n:'Oscilloscope B',c:'Oscilloscope',i:'Connect the ground clip first. Start at the highest volts/div.',r:false,s:'Available'},
+{id:'E3',n:'3D Printer',c:'Printer',i:'Do not touch the nozzle or bed while hot. Level the bed before printing.',r:true,s:'Available'},
+{id:'E4',n:'Microscope',c:'Microscope',i:'Start with the lowest objective. Clean lenses with lens paper only.',r:false,s:'Available'}],
+bk:[],rp:[],nt:[]});
+let db=seed(),me=null,tab='Equipment';
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const say=t=>{$('msg').textContent=t};
+const E=id=>db.eq.find(e=>e.id===id)||{n:'Removed equipment',s:'Removed'};
+const nid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*99);
+const live=b=>b.st==='Approved'||b.st==='Pending';
+const note=(u,t,s)=>db.nt.unshift({id:nid('n'),u,t,s});
+const past=(d,h)=>d<day(0)||(d===day(0)&&h<=new Date().getHours());
+const free=(id,d,h)=>E(id).s==='Available'&&!past(d,h)&&!db.bk.some(b=>b.e===id&&b.d===d&&b.h===h&&live(b));
+function next(id,d,h){for(let k=0;k<14;k++){const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()+k);const dd=x.toISOString().slice(0,10);for(let t=k?9:h;t<17;t++)if(free(id,dd,t))return{e:id,d:dd,h:t}}}
+function suggest(id,d,h){const o=db.eq.find(e=>e.id!==id&&e.c===E(id).c&&free(e.id,d,h));return o?{e:o.id,d,h}:next(id,d,h)}
+const when=s=>`${E(s.e).n}, ${s.d} at ${s.h}:00`;
+function add(e,d,h){if(!free(e,d,h))return false;db.bk.push({id:nid('b'),u:me.u,e,d,h,st:E(e).r?'Pending':'Approved'});return true}
+const act={
+login(){const u=db.users.find(x=>x.u===$('u').value.trim().toLowerCase()&&x.p===$('p').value);if(!u)return say('Wrong username or password.');me=u;tab='Equipment';render();say('')},
+out(){me=null;render()},
+tab(t){tab=t;render()},
+book(id){const d=$('d'+id).value,h=+$('h'+id).value;if(!d||past(d,h))return say('Choose a future date and time.');
+ if(add(id,d,h)){save();render();return say(E(id).r?'Request sent for admin approval.':'Booked.')}
+ const s=suggest(id,d,h);$('s'+id).innerHTML=s?`<span class="warn">That slot is taken.</span> <button onclick="act.take('${s.e}','${s.d}',${s.h})">Book ${esc(when(s))}</button>`:'No free slot in the next 14 days.'},
+take(e,d,h){const ok=add(e,d,h);save();render();say(ok?'Booked: '+when({e,d,h}):'That slot is no longer free.')},
+cancel(id){db.bk.find(b=>b.id===id).st='Cancelled';save();render()},
+report(id){const t=$('r'+id).value.trim();if(!t)return say('Describe the damage first.');db.rp.unshift({id:nid('r'),u:me.u,e:id,t,st:'Reported'});save();render();say('Damage reported.')},
+decide(id,st){const b=db.bk.find(x=>x.id===id);b.st=st;note(b.u,`Booking ${st.toLowerCase()}: ${when(b)}`);save();render()},
+move(id){const b=db.bk.find(x=>x.id===id),s=next(b.e,b.d,b.h+1);if(!s)return say('No later free slot.');b.d=s.d;b.h=s.h;note(b.u,'Your booking moved to '+when(s));save();render()},
+confirm(id){const r=db.rp.find(x=>x.id===id),e=E(r.e);r.st='Under repair';e.s='Blocked';let n=0;
+ db.bk.filter(b=>b.e===r.e&&live(b)&&!past(b.d,b.h)).forEach(b=>{b.st='Cancelled (equipment blocked)';n++;const s=suggest(b.e,b.d,b.h);note(b.u,`${e.n} is blocked, so your booking on ${b.d} at ${b.h}:00 was cancelled.`,s&&s.e!==b.e?s:null)});
+ save();render();say(`${e.n} blocked. ${n} student booking(s) notified.`)},
+dismiss(id){db.rp.find(x=>x.id===id).st='Rejected';save();render()},
+fixed(id){const r=db.rp.find(x=>x.id===id);r.st='Repaired';if(!db.rp.some(x=>x.e===r.e&&x.st==='Under repair'))E(r.e).s='Available';note(r.u,E(r.e).n+' has been repaired.');save();render()},
+saveEq(id){const n=$('en').value.trim(),c=$('ec').value.trim(),i=$('ei').value.trim();if(!n||!c||!i)return say('Fill in name, category and instructions.');
+ const x={n,c,i,r:$('er').checked};id?Object.assign(E(id),x):db.eq.push({id:nid('E'),s:'Available',...x});save();render();say('Equipment saved.')},
+edit(id){const e=E(id);$('en').value=e.n;$('ec').value=e.c;$('ei').value=e.i;$('er').checked=e.r;$('es').onclick=()=>act.saveEq(id);$('es').textContent='Save changes';$('en').focus()},
+del(id,btn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Tap again to delete';return}db.bk.filter(b=>b.e===id&&live(b)).forEach(b=>{b.st='Cancelled';note(b.u,E(id).n+' was removed; your booking is cancelled.')});db.eq=db.eq.filter(e=>e.id!==id);save();render()},
+qr(id){const b=$('q'+id);b.innerHTML='';const link=(BASE||location.href.split('#')[0])+'#eq-'+id;
+ if(window.QRCode)new QRCode(b,{text:link,width:160,height:160,colorDark:'#000',colorLight:'#fff'});else b.textContent=link;b.style.cssText='background:#fff;color:#000;padding:10px;width:fit-content;margin-top:8px'},
+addUser(){const u=$('nu').value.trim().toLowerCase(),p=$('np').value;if(!u||p.length<4||db.users.some(x=>x.u===u))return say('Use a new username and a password of 4+ characters.');db.users.push({u,p,role:'student'});save();render()},
+delUser(u){db.users=db.users.filter(x=>x.u!==u);db.bk.filter(b=>b.u===u&&live(b)).forEach(b=>b.st='Cancelled');save();render()},
+all(){history.replaceState(null,'',location.pathname+location.search);render()}
+};
+const ART=`<svg viewBox="0 0 220 150" role="img" aria-label="Flask, oscilloscope and test tubes"><path d="M38 20h28M44 20v42L16 128q-4 12 9 12h54q13 0 9-12L60 62V20" fill="none" stroke="#fff" stroke-width="5"/><path d="M29 100h46l13 30q2 6-5 6H21q-7 0-5-6z" fill="#5ee0c8"/><circle cx="47" cy="115" r="5" fill="#fff"/><circle cx="60" cy="124" r="3" fill="#fff"/><rect x="102" y="28" width="108" height="72" rx="10" fill="#10243f" stroke="#fff" stroke-width="4"/><path d="M110 65q11-42 23 0t23 0 23 0 23 0" fill="none" stroke="#ffd166" stroke-width="4"/><g stroke="#fff" stroke-width="3"><path d="M120 110v24a7 7 0 0014 0v-24" fill="#ff7a90"/><path d="M148 110v24a7 7 0 0014 0v-24" fill="#ffd166"/><path d="M176 110v24a7 7 0 0014 0v-24" fill="#8fd3ff"/></g></svg>`;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let q='',cat='',cal=0,sel='';
+document.documentElement.dataset.theme=get('slm-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const list=(a,f,none)=>a.length?a.map(f).join(''):`<p class="m">${none}</p>`;
+const upcoming=b=>live(b)&&!past(b.d,b.h);
+const status=e=>e.s!=='Available'?['r','Under repair']:db.bk.some(b=>b.e===e.id&&upcoming(b))?['o','Booked']:['g','Available'];
+const badge=(c,t)=>`<span class="badge ${c}">${esc(t)}</span>`;
+const bc=s=>s==='Approved'?'g':s==='Pending'?'o':'r';
+const icon=c=>({oscilloscope:'📈',printer:'🖨️',microscope:'🔬'})[c.toLowerCase()]||'🧪';
+const unread=()=>db.nt.filter(n=>n.u===me.u&&!n.read).length;
+function eqCard(e){const ad=me.role==='admin',ok=e.s==='Available',[c,t]=status(e);
+return `<div class="tag eq" data-c="${esc(e.c)}" data-t="${esc((e.n+' '+e.c+' '+e.i).toLowerCase())}"><div class="pic" role="img" aria-label="${esc(e.c)}">${icon(e.c)}</div><h3>${esc(e.n)}</h3>${badge(c,t)} <span class="m">${esc(e.c)}${e.r?', needs approval':''}</span><p>${esc(e.i)}</p>
+${ad?`<div class="row"><button onclick="act.edit('${e.id}')">✏️ Edit</button><button onclick="act.qr('${e.id}')">QR code</button><button onclick="act.del('${e.id}',this)">🗑️ Delete</button></div><div id="q${e.id}"></div>`
+:`${ok?`<div class="row"><input type="date" id="d${e.id}" aria-label="Date" min="${day(0)}" value="${day(1)}"><select id="h${e.id}" aria-label="Time">${[9,10,11,12,13,14,15,16].map(h=>`<option value="${h}">${h}:00</option>`).join('')}</select><button class="p" onclick="act.book('${e.id}')">Book</button></div><div class="row" id="s${e.id}"></div>`:''}
+<div class="row"><input id="r${e.id}" placeholder="What is damaged?" aria-label="Damage details"><button onclick="act.report('${e.id}')">⚠️ Report</button></div>`}</div>`}
+const bkCard=b=>`<div class="tag"><h3>${esc(E(b.e).n)}</h3>👤 ${esc(b.u)}, 📅 ${b.d} at ${b.h}:00 ${badge(bc(b.st),b.st)}<div class="row">${live(b)?(me.role==='admin'?`${b.st==='Pending'?`<button class="p" onclick="act.decide('${b.id}','Approved')">Approve</button>`:''}<button onclick="act.move('${b.id}')">Move to next slot</button><button onclick="act.decide('${b.id}','Rejected')">Reject</button>`:`<button onclick="act.cancel('${b.id}')">Cancel booking</button>`):''}</div></div>`;
+function calendar(all){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth()+cal,1),pre=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-';
+let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(m.getDay());
+for(let i=1;i<=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();i++){const d=pre+String(i).padStart(2,'0');h+=`<button class="${d===sel?'p':all.some(b=>b.d===d&&live(b))?'has':''}" onclick="act.pick('${d}')">${i}</button>`}
+return `<div class="tag"><div class="row top"><button onclick="act.month(-1)" aria-label="Previous month">‹</button><h3>${m.toLocaleString('en',{month:'long',year:'numeric'})}</h3><button onclick="act.month(1)" aria-label="Next month">›</button></div><div class="cal">${h}</div></div>`}
+function dashboard(){const ad=me.role==='admin',mine=db.bk.filter(b=>ad||b.u===me.u),st=db.eq.map(e=>status(e)[0]),k=c=>st.filter(x=>x===c).length,T=st.length||1;
+const months=[-5,-4,-3,-2,-1,0].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+i);const p=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return[d.toLocaleString('en',{month:'short'}),mine.filter(b=>b.d.startsWith(p)&&live(b)).length]}),mx=Math.max(1,...months.map(x=>x[1]));
+const use=db.eq.map(e=>[e.n,db.bk.filter(b=>b.e===e.id&&b.st==='Approved').length]).sort((a,b)=>b[1]-a[1]),um=Math.max(1,...use.map(x=>x[1])),a=k('g')/T*100,o=a+k('o')/T*100;
+return `<div class="grid">${[['Total equipment',db.eq.length,'#3650d6'],['Available equipment',k('g'),'#15803d'],['Booked equipment',k('o'),'#c2620a'],['Faulty equipment',k('r'),'#c62828']].map(([l,v,c])=>`<div class="stat" style="--c:${c}">${l}<b data-n="${v}">0</b></div>`).join('')}</div>
+<div class="grid"><div class="tag"><h3>Monthly bookings</h3><div class="bars">${months.map(([l,v])=>`<div>${v}<i style="height:${v/mx*90}px"></i>${l}</div>`).join('')}</div></div>
+<div class="tag"><h3>Equipment availability</h3><div class="row"><div class="pie" role="img" aria-label="Availability pie chart" style="background:conic-gradient(#15803d 0 ${a}%,#c2620a 0 ${o}%,#c62828 0)"></div><div>${badge('g',k('g')+' available')}<br>${badge('o',k('o')+' booked')}<br>${badge('r',k('r')+' repair')}</div></div></div>
+${ad?`<div class="tag"><h3>Equipment usage</h3>${use.map(([n,v])=>`${esc(n)}: ${v}<div class="bar" style="width:${v/um*100}%"></div>`).join('')}</div>`:''}</div>
+<h2>Recent activities</h2><div class="grid">${[['Recently booked',mine.filter(live).slice(-3).reverse().map(b=>`${E(b.e).n} by ${b.u}, ${b.d}`)],['New faults',db.rp.filter(r=>ad||r.u===me.u).slice(0,3).map(r=>`${E(r.e).n}: ${r.t}`)],['Recent approvals',mine.filter(b=>b.st==='Approved').slice(-3).reverse().map(b=>`${E(b.e).n} for ${b.u}`)]].map(([h,a])=>`<div class="tag"><h3>${h}</h3>${list(a,x=>`<p>${esc(x)}</p>`,'Nothing yet.')}</div>`).join('')}</div>`}
+function view(){const ad=me.role==='admin',mine=x=>ad||x.u===me.u;
+if(tab==='Dashboard')return dashboard();
+if(tab==='Equipment'){const one=location.hash.startsWith('#eq-')&&db.eq.find(e=>e.id===location.hash.slice(4));
+return (ad?`<div class="tag"><h3>Add or edit equipment</h3><div class="row"><input id="en" placeholder="Name" aria-label="Name"><input id="ec" placeholder="Category" aria-label="Category"><input id="ei" placeholder="Description and instructions" aria-label="Description"><label><input type="checkbox" id="er"> Needs approval</label><button class="p" id="es" onclick="act.saveEq()">Add equipment</button></div></div>`:'')+(one?`<button onclick="act.all()">Show all equipment</button><div class="grid">${eqCard(one)}</div>`:`<div class="row"><input id="find" type="search" placeholder="🔍 Search equipment" aria-label="Search" value="${esc(q)}" oninput="act.find(this.value)"><select aria-label="Category" onchange="act.cat(this.value)"><option value="">All categories</option>${[...new Set(db.eq.map(e=>e.c))].map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div class="grid">${list(db.eq,eqCard,'No equipment yet.')}</div><p id="none" class="m" hidden>No equipment matches your search.</p>`)}
+if(tab==='Bookings'){const a=db.bk.filter(mine),by=(x,y)=>x.d.localeCompare(y.d)||x.h-y.h;
+return calendar(a)+(sel?`<h2>Bookings on ${sel}</h2>${list(a.filter(b=>b.d===sel),bkCard,'No bookings on this day.')}`:'')+`<h2>Upcoming bookings</h2>${list(a.filter(upcoming).sort(by),bkCard,'No upcoming bookings. Book from the Equipment page.')}<h2>History</h2>${list(a.filter(b=>!upcoming(b)),bkCard,'No history yet.')}`}
+if(tab==='Report Fault')return (ad?'':`<div class="tag"><h3>Report a fault</h3><div class="row"><select id="fe" aria-label="Equipment">${db.eq.map(e=>`<option value="${e.id}">${esc(e.n)}</option>`).join('')}</select><input id="ft" placeholder="What is damaged?" aria-label="Fault details"><button class="p" onclick="act.fault()">Submit report</button></div></div>`)+list(db.rp.filter(mine),r=>`<div class="tag"><h3>${esc(E(r.e).n)}</h3>${esc(r.t)}<br><span class="m">${r.st}, reported by ${esc(r.u)}</span><div class="row">${ad&&r.st==='Reported'?`<button class="p" onclick="act.confirm('${r.id}')">Confirm and block</button><button onclick="act.dismiss('${r.id}')">Reject report</button>`:''}${ad&&r.st==='Under repair'?`<button class="p" onclick="act.fixed('${r.id}')">Mark repaired</button>`:''}</div></div>`,'No fault reports.');
+if(tab==='Notifications')return list(db.nt.filter(n=>n.u===me.u),n=>`<div class="tag">🔔 ${esc(n.t)}${n.s&&free(n.s.e,n.s.d,n.s.h)?`<div class="row"><button class="p" onclick="act.take('${n.s.e}','${n.s.d}',${n.s.h})">Book ${esc(when(n.s))}</button></div>`:''}</div>`,'No notifications.');
+if(tab==='Users')return `<div class="row"><input id="nu" placeholder="Username" aria-label="Username"><input id="np" placeholder="Password" aria-label="Password"><button class="p" onclick="act.addUser()">Add student</button></div>`+list(db.users.filter(u=>u.role==='student'),u=>`<div class="tag row"><span class="av">${esc(u.u[0].toUpperCase())}</span><b>${esc(u.u)}</b><button onclick="act.delUser('${esc(u.u)}')">Remove</button><button onclick="act.reset('${esc(u.u)}')">Reset password to 1234</button></div>`,'No students yet.');
+return `<div class="tag"><h3>Appearance</h3><button onclick="act.theme()">Switch light or dark mode</button></div><div class="tag"><h3>Change password</h3><div class="row"><input id="pw" type="password" placeholder="New password" aria-label="New password"><button class="p" onclick="act.pass()">Save password</button></div></div>`}
+function render(){if(!me){$('app').innerHTML=`<div class="login">${ART}<h1>🧬 Smart Lab Manager</h1><div class="glass"><div id="msg" role="status"></div><input id="u" placeholder="👤 Username" aria-label="Username" value="${esc(get('slm-last')||'')}"><input id="p" type="password" placeholder="🔒 Password" aria-label="Password" onkeydown="if(event.key==='Enter')act.login()"><label><input type="checkbox" onchange="$('p').type=this.checked?'text':'password'"> Show password</label><label><input type="checkbox" id="rem"> Remember me</label><button class="p" onclick="act.login()">Sign in</button><button onclick="say('Ask your lab admin to reset your password from the Users page.')">Forgot password?</button><small>Demo: admin / admin123, ali / 1234, sara / 1234</small></div></div>`;return}
+const ad=me.role==='admin',nav=[['Dashboard','🏠'],['Equipment','🔬'],['Bookings','📅'],['Report Fault','⚠️'],...(ad?[['Users','👥']]:[]),['Settings','⚙️']];
+$('app').innerHTML=`<div class="shell"><aside><h2>🧬 Smart Lab</h2>${nav.map(([t,i])=>`<button class="${t===tab?'on':''}" onclick="act.tab('${t}')">${i} ${t}</button>`).join('')}<button onclick="act.out()">🚪 Sign out</button></aside><main><div id="msg" role="status"></div><div class="row top"><div><h1>${tab==='Dashboard'?'Welcome, '+esc(me.u[0].toUpperCase()+me.u.slice(1)):tab}</h1><span class="m">${me.role}</span></div><div class="row"><button onclick="act.theme()" aria-label="Toggle dark mode">🌓</button><button onclick="act.bell()" aria-label="Notifications">🔔 ${unread()}</button><span class="av">${esc(me.u[0].toUpperCase())}</span></div></div>${view()}</main></div>`;
+if(tab==='Equipment')filter();
+document.querySelectorAll('[data-n]').forEach(x=>{const n=+x.dataset.n,t0=performance.now();const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/600));x.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function filter(){let shown=0;document.querySelectorAll('.eq').forEach(c=>{const ok=location.hash.startsWith('#eq-')||(c.dataset.t.includes(q.toLowerCase())&&(!cat||c.dataset.c===cat));c.style.display=ok?'':'none';if(ok)shown++});if($('none'))$('none').hidden=shown>0||!db.eq.length}
+const re=()=>{const t=$('msg').textContent;render();say(t)};
+const base={...act};
+act.login=()=>{const r=$('rem').checked;base.login();if(me){put('slm-last',me.u);put('slm-rem',r?me.u:'');tab=location.hash.startsWith('#eq-')?'Equipment':'Dashboard';render()}};
+act.out=()=>{put('slm-rem','');q=cat=sel='';base.out()};
+const told=(fn,key,msg)=>(...a)=>{const n=db[key].length,who=me.u;fn(...a);if(db[key].length>n){note('admin',msg(who,a));save();re()}};
+act.book=told(base.book,'bk',w=>`New booking by ${w}: ${when(db.bk[db.bk.length-1])}`);
+act.take=told(base.take,'bk',w=>`New booking by ${w}: ${when(db.bk[db.bk.length-1])}`);
+act.report=told(base.report,'rp',w=>`Fault reported by ${w}: ${E(db.rp[0].e).n}`);
+act.fault=()=>{const id=$('fe').value,t=$('ft').value.trim();if(!t)return say('Describe the fault first.');db.rp.unshift({id:nid('r'),u:me.u,e:id,t,st:'Reported'});note('admin',`Fault reported by ${me.u}: ${E(id).n}`);save();render();say('Fault reported.')};
+act.bell=()=>{tab='Notifications';db.nt.forEach(n=>{if(n.u===me.u)n.read=true});save();render()};
+act.find=v=>{q=v;filter()};act.cat=v=>{cat=v;filter()};
+act.month=n=>{cal+=n;sel='';render()};act.pick=d=>{sel=d;render()};
+act.theme=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';put('slm-theme',r.dataset.theme)};
+act.pass=()=>{const v=$('pw').value;if(v.length<4)return say('Use 4 or more characters.');db.users.find(x=>x.u===me.u).p=v;save();say('Password changed.')};
+act.reset=u=>{db.users.find(x=>x.u===u).p='1234';save();say(u+' can now sign in with 1234.')};
+me=db.users.find(x=>x.u===get('slm-rem'))||null;tab=location.hash.startsWith('#eq-')?'Equipment':'Dashboard';
+addEventListener('hashchange',()=>{tab='Equipment';render()});
+render();
+</script></body></html>
